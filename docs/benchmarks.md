@@ -20,6 +20,7 @@ new network parameters each time.
 | [`goofspiel`](games/goofspiel.md) | 23,050,572 | 373,248,000 | TBD | TBD | TBD |
 | [`liars_dice`](games/liars-dice.md) | 15,728,640 | 655,359,375 | TBD | TBD | TBD |
 | [`oshi_zumo`](games/oshi-zumo.md) | 31,502,916 | 15,905,730 | TBD | TBD | TBD |
+| [`tic_tac_toe`](games/tic-tac-toe.md) | 294,778 | 255,168 | TBD | TBD | TBD |
 | [`phantom_ttt`](games/phantom-tic-tac-toe.md) | 5,990,669 | 9,829,101,024 | TBD | TBD | TBD |
 | [`phantom_ttt_abrupt`](games/phantom-tic-tac-toe.md) | 23,310,269 | 13,578,403,440 | TBD | TBD | TBD |
 | [`dark_hex3`](games/dark-hex.md) | 6,072,917 | 9,469,697,760 | TBD | TBD | TBD |
@@ -47,6 +48,7 @@ turn takes two steps, one per seat.
 | `goofspiel` | TBD | TBD | TBD |
 | `liars_dice` | TBD | TBD | TBD |
 | `oshi_zumo` | TBD | TBD | TBD |
+| `tic_tac_toe` | TBD | TBD | TBD |
 | `phantom_ttt` | TBD | TBD | TBD |
 | `phantom_ttt_abrupt` | TBD | TBD | TBD |
 | `dark_hex3` | TBD | TBD | TBD |

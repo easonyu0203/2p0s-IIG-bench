@@ -24,6 +24,7 @@ import nashbench
 GAMES = {
     "kuhn_poker": ("kuhn_poker", {}, "kuhn_poker"),
     "leduc_poker": ("leduc_poker", {}, "leduc_poker"),
+    "tic_tac_toe": ("tic_tac_toe", {}, "tic_tac_toe"),
     "phantom_ttt": ("phantom_ttt", {}, "phantom_ttt"),
     "phantom_ttt_abrupt": (
         "phantom_ttt_abrupt",
@@ -173,9 +174,9 @@ def _information_state_tensor(game, name, state, seat):
     """Returns OpenSpiel's information-state tensor of `seat`.
 
     Turn-based versions of games with simultaneous moves start their tensors
-    with the seat to act, which nashbench omits. Oshi-Zumo has no
-    information-state tensor; nashbench appends every bid of finished turns to
-    its observation tensor. In limit poker, nashbench appends the public card
+    with the seat to act, which nashbench omits. Oshi-Zumo and Tic-Tac-Toe
+    have no information-state tensor; nashbench appends every bid of finished
+    turns, or every move, to their observation tensors. In limit poker, nashbench appends the public card
     of each round.
     """
     if name in ("goofspiel", "blotto"):
@@ -186,6 +187,12 @@ def _information_state_tensor(game, name, state, seat):
             public[i, card] = 1
         tensor = state.information_state_tensor(seat)
         return np.concatenate([tensor, public.ravel()])
+    if name == "tic_tac_toe":
+        moves = np.zeros((9, 9))
+        for turn, cell in enumerate(state.history()):
+            moves[turn, cell] = 1
+        tensor = np.ravel(state.observation_tensor(seat))
+        return np.concatenate([tensor, moves.ravel()])
     if name != "oshi_zumo":
         return np.ravel(state.information_state_tensor(seat))
     history = state.history()

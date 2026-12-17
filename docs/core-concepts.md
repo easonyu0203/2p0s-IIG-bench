@@ -64,9 +64,10 @@ versions have the same information states, so they have the same equilibria.
 A seat's observation is a one-hot encoding of the seat followed by
 OpenSpiel's information-state tensor for that seat. In Kuhn poker, Leduc
 poker, and Liar's Dice, OpenSpiel's tensor already starts with the seat, so
-the observation equals OpenSpiel's tensor. OpenSpiel's Oshi-Zumo has no such
-tensor, so nashbench [defines one](games/oshi-zumo.md#observation), and in
-limit poker, nashbench [adds the order of public
+the observation equals OpenSpiel's tensor. OpenSpiel's Oshi-Zumo and
+Tic-Tac-Toe have no such tensor, so nashbench defines one for
+[Oshi-Zumo](games/oshi-zumo.md#observation) and
+[Tic-Tac-Toe](games/tic-tac-toe.md#observation), and in limit poker, nashbench [adds the order of public
 cards](games/universal-poker.md) that OpenSpiel's tensor lacks.
 
 As a result, observations have these properties:
@@ -77,7 +78,8 @@ As a result, observations have these properties:
 -   **Absolute.** Encodings don't depend on the observer. For example, a stone
     of seat 0 has the same encoding in both seats' observations.
 -   **Perfect recall.** An observation encodes everything the seat has seen,
-    so a policy doesn't need memory.
+    so a policy doesn't need memory. A policy may ignore part of it, such as
+    [the order of moves in Tic-Tac-Toe](games/tic-tac-toe.md#policies-of-the-board).
 
 Each [game's page](games/index.md) lists what every dimension means.
 

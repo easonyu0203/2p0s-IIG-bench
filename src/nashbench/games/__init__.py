@@ -13,12 +13,14 @@ from nashbench.games import leduc_poker
 from nashbench.games import liars_dice
 from nashbench.games import oshi_zumo
 from nashbench.games import phantom_ttt
+from nashbench.games import tic_tac_toe
 from nashbench.games import universal_poker
 
 #: Constructor of each game, by name.
 REGISTRY: dict[str, Callable[..., core.Game]] = {
     "kuhn_poker": kuhn_poker.KuhnPoker,
     "leduc_poker": leduc_poker.LeducPoker,
+    "tic_tac_toe": tic_tac_toe.TicTacToe,
     "phantom_ttt": functools.partial(phantom_ttt.PhantomTTT, abrupt=False),
     "phantom_ttt_abrupt": functools.partial(
         phantom_ttt.PhantomTTT, abrupt=True
