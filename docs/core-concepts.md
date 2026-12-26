@@ -85,6 +85,10 @@ As a result, observations have these properties:
     so a policy doesn't need memory. A policy may ignore part of it, such as
     [the order of moves in Tic-Tac-Toe](games/tic-tac-toe.md#policies-of-the-board).
 
+In the games of perfect information, `nashbench.make(name, board_only=True)`
+leaves the moves out of the observations, which are then the seat and the
+board. Exploitability is still exact.
+
 Each [game's page](games/index.md) lists what every dimension means.
 
 ## Actions

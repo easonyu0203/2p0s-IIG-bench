@@ -8,10 +8,11 @@ import jax.numpy as jnp
 import numpy as np
 
 from nashbench import core
+from nashbench.games import _board
 
 
 @core.pytree_dataclass
-class OthelloState(core.GameState):
+class OthelloState(_board.BoardState):
     """State of Othello.
 
     Attributes:
@@ -25,22 +26,23 @@ class OthelloState(core.GameState):
     history: jax.Array
 
 
-class Othello(core.Game[OthelloState]):
+class Othello(_board.BoardGame[OthelloState]):
     """Othello, a game of perfect information. Seat 0 (black) moves first.
 
-    A seat that can't capture must pass, which is the last action. As in
-    Tic-Tac-Toe, an observation has the board and the moves in order.
+    A seat that can't capture must pass, which is the last action.
     """
 
-    def __init__(self, size: int = 4):
-        """Creates the game on a board of `size` x `size` cells."""
+    def __init__(self, size: int = 4, board_only: bool = False):
+        """Creates the game.
+
+        Args:
+            size: The board has `size` x `size` cells.
+            board_only: Whether observations leave out the order of moves.
+        """
+        super().__init__(size**2, size**2 - 4, size**2, board_only)
         self.size = size
         self.num_cells = size**2
         self.num_actions = self.num_cells + 1
-        num_moves = self.num_cells - 4
-        self.observation_shape = (
-            2 + 3 * self.num_cells + num_moves * self.num_cells,
-        )
         # `[num_cells + 1, 8, size - 1]` cells passed when leaving a cell in
         # each direction, padded with `num_cells`. The last row is for passes.
         self._rays = np.full((self.num_actions, 8, size - 1), self.num_cells)
@@ -86,17 +88,10 @@ class Othello(core.Game[OthelloState]):
         )
 
     @override
-    def observe(self, state, seat):
-        # OpenSpiel's cell states: 0 empty, 1 own, 2 the opponent's.
+    def _cell_state(self, state, seat):
+        # 0 empty, 1 own, 2 the opponent's.
         cell_state = jnp.where(state.board == seat, 1, 2)
-        cell_state = jnp.where(state.board < 0, 0, cell_state)
-        return jnp.concatenate(
-            [
-                jax.nn.one_hot(seat, 2),
-                jax.nn.one_hot(cell_state, 3).T.ravel(),
-                jax.nn.one_hot(state.history, self.num_cells).ravel(),
-            ]
-        )
+        return jnp.where(state.board < 0, 0, cell_state)
 
     @override
     def legal_action_mask(self, state, seat):

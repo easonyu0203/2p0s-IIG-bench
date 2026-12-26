@@ -49,15 +49,13 @@ exploitability](../evaluation.md#how-its-computed) is computed over
 information states with perfect recall, and because a policy may depend on
 them.
 
-To train a policy that ignores the moves, drop them in the policy:
+To leave them out of the observations, pass `board_only=True`:
 
 ```python
-def policy(observation, legal_action_mask):
-    logits = network.apply(params, observation[:29])  # Seat and board.
-    return jax.nn.softmax(jnp.where(legal_action_mask, logits, -jnp.inf))
+game = nashbench.make("tic_tac_toe", board_only=True)  # 29 dimensions.
 ```
 
-Its exploitability is exact, and is the same as in the game without the moves:
+Exploitability is still exact, and is the same as in the game without the moves:
 against a policy of the board, a best response gains nothing from remembering
 them.
 

@@ -8,12 +8,13 @@ import jax.numpy as jnp
 import numpy as np
 
 from nashbench import core
+from nashbench.games import _board
 
 NUM_CELLS = 9
 
 
 @core.pytree_dataclass
-class HexState(core.GameState):
+class HexState(_board.BoardState):
     """State of Hex.
 
     Attributes:
@@ -25,19 +26,22 @@ class HexState(core.GameState):
     history: jax.Array
 
 
-class Hex3(core.Game[HexState]):
+class Hex3(_board.BoardGame[HexState]):
     """Hex 3, a game of perfect information.
 
     Seat 0 (black) moves first and connects the top and bottom rows; seat 1
-    (white) connects the left and right columns. As in Tic-Tac-Toe, an
-    observation has the board and the moves in order.
+    (white) connects the left and right columns.
     """
 
     num_actions = NUM_CELLS
-    observation_shape = (110,)
 
-    def __init__(self):
-        """Tabulates the winning boards."""
+    def __init__(self, board_only: bool = False):
+        """Creates the game, and tabulates its winning boards.
+
+        Args:
+            board_only: Whether observations leave out the order of moves.
+        """
+        super().__init__(NUM_CELLS, NUM_CELLS, NUM_CELLS, board_only)
         stones = (np.arange(2**NUM_CELLS)[:, None] >> np.arange(NUM_CELLS)) & 1
         stones = stones.astype(bool).reshape(-1, 3, 3)
         # Whether a seat wins, by seat and by its stones as a bitmask.
@@ -69,16 +73,10 @@ class Hex3(core.Game[HexState]):
         )
 
     @override
-    def observe(self, state, seat):
-        # OpenSpiel's cell states: 0 black (seat 0), 1 white (seat 1), 2 empty.
-        cell_state = jnp.where(state.board < 0, 2, state.board)
-        return jnp.concatenate(
-            [
-                jax.nn.one_hot(seat, 2),
-                jax.nn.one_hot(cell_state, 3).T.ravel(),
-                jax.nn.one_hot(state.history, NUM_CELLS).ravel(),
-            ]
-        )
+    def _cell_state(self, state, seat):
+        del seat  # The encoding is absolute.
+        # 0 black (seat 0), 1 white (seat 1), 2 empty.
+        return jnp.where(state.board < 0, 2, state.board)
 
     @override
     def legal_action_mask(self, state, seat):

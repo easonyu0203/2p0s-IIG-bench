@@ -8,6 +8,7 @@ import jax.numpy as jnp
 import numpy as np
 
 from nashbench import core
+from nashbench.games import _board
 
 SIZE = 4
 NUM_CELLS = SIZE**2
@@ -23,7 +24,7 @@ _LINES = np.array(
 
 
 @core.pytree_dataclass
-class ConnectThreeState(core.GameState):
+class ConnectThreeState(_board.BoardState):
     """State of Connect Three.
 
     Attributes:
@@ -36,14 +37,18 @@ class ConnectThreeState(core.GameState):
     history: jax.Array
 
 
-class ConnectThree(core.Game[ConnectThreeState]):
-    """Connect Three, a game of perfect information. Seat 0 moves first.
-
-    As in Tic-Tac-Toe, an observation has the board and the moves in order.
-    """
+class ConnectThree(_board.BoardGame[ConnectThreeState]):
+    """Connect Three, a game of perfect information. Seat 0 moves first."""
 
     num_actions = SIZE
-    observation_shape = (114,)
+
+    def __init__(self, board_only: bool = False):
+        """Creates the game.
+
+        Args:
+            board_only: Whether observations leave out the order of moves.
+        """
+        super().__init__(NUM_CELLS, NUM_CELLS, SIZE, board_only)
 
     @override
     def initial_states(self):
@@ -75,16 +80,10 @@ class ConnectThree(core.Game[ConnectThreeState]):
         )
 
     @override
-    def observe(self, state, seat):
-        # OpenSpiel's cell states: 0 x (seat 0), 1 o (seat 1), 2 empty.
-        cell_state = jnp.where(state.board < 0, 2, state.board)
-        return jnp.concatenate(
-            [
-                jax.nn.one_hot(seat, 2),
-                jax.nn.one_hot(cell_state, 3).T.ravel(),
-                jax.nn.one_hot(state.history, SIZE).ravel(),
-            ]
-        )
+    def _cell_state(self, state, seat):
+        del seat  # The encoding is absolute.
+        # 0 x (seat 0), 1 o (seat 1), 2 empty.
+        return jnp.where(state.board < 0, 2, state.board)
 
     @override
     def legal_action_mask(self, state, seat):

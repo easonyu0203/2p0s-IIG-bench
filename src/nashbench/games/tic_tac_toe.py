@@ -8,6 +8,7 @@ import jax.numpy as jnp
 import numpy as np
 
 from nashbench import core
+from nashbench.games import _board
 
 NUM_CELLS = 9
 _LINES = np.array(
@@ -20,7 +21,7 @@ _LINES = np.array(
 
 
 @core.pytree_dataclass
-class TicTacToeState(core.GameState):
+class TicTacToeState(_board.BoardState):
     """State of Tic-Tac-Toe.
 
     Attributes:
@@ -32,16 +33,18 @@ class TicTacToeState(core.GameState):
     history: jax.Array
 
 
-class TicTacToe(core.Game[TicTacToeState]):
-    """Tic-Tac-Toe. Seat 0 plays x and moves first.
-
-    A game of perfect information: the board is all a policy needs. An
-    observation also has the moves in order, since exact exploitability
-    needs observations with perfect recall.
-    """
+class TicTacToe(_board.BoardGame[TicTacToeState]):
+    """Tic-Tac-Toe. Seat 0 plays x and moves first."""
 
     num_actions = NUM_CELLS
-    observation_shape = (110,)
+
+    def __init__(self, board_only: bool = False):
+        """Creates the game.
+
+        Args:
+            board_only: Whether observations leave out the order of moves.
+        """
+        super().__init__(NUM_CELLS, NUM_CELLS, NUM_CELLS, board_only)
 
     @override
     def initial_states(self):
@@ -69,18 +72,10 @@ class TicTacToe(core.Game[TicTacToeState]):
         )
 
     @override
-    def observe(self, state, seat):
-        # OpenSpiel has no information-state tensor. Its observation tensor,
-        # the board, is followed by every move so far.
-        # OpenSpiel's cell states: 0 empty, 1 o (seat 1), 2 x (seat 0).
-        cell_state = jnp.where(state.board < 0, 0, 2 - state.board)
-        return jnp.concatenate(
-            [
-                jax.nn.one_hot(seat, 2),
-                jax.nn.one_hot(cell_state, 3).T.ravel(),
-                jax.nn.one_hot(state.history, NUM_CELLS).ravel(),
-            ]
-        )
+    def _cell_state(self, state, seat):
+        del seat  # The encoding is absolute.
+        # 0 empty, 1 o (seat 1), 2 x (seat 0).
+        return jnp.where(state.board < 0, 0, 2 - state.board)
 
     @override
     def legal_action_mask(self, state, seat):

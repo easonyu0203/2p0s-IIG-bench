@@ -39,8 +39,9 @@ A cell is legal if it's empty.
 
 Dimensions 2–28 are OpenSpiel's observation tensor with
 `plain_obs_tensor=true`. nashbench appends the moves, so that observations
-identify information states. The board is all a policy needs; to train a policy
-that ignores the moves, see [Tic-Tac-Toe](tic-tac-toe.md#policies-of-the-board).
+identify information states. The board is all a policy needs; to leave out the
+moves, pass `board_only=True`, as in
+[Tic-Tac-Toe](tic-tac-toe.md#policies-of-the-board).
 
 ## Rewards
 

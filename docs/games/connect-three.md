@@ -29,7 +29,7 @@ the bottom left:
 
 Dimensions 2–49 are OpenSpiel's observation tensor. nashbench appends the
 moves, so that observations identify information states. The board is all a
-policy needs; to train a policy that ignores the moves, see
+policy needs; to leave out the moves, pass `board_only=True`, as in
 [Tic-Tac-Toe](tic-tac-toe.md#policies-of-the-board).
 
 ## Rewards
