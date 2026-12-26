@@ -103,10 +103,15 @@ class Game[S: GameState](abc.ABC):
     Attributes:
         num_actions: Number of actions.
         observation_shape: Shape of one player's observation.
+        max_return: The most a seat can win, in the units of `returns`.
+        reward_scale: Factor of the rewards that players receive, and of
+            `exploitability`; see `normalize_rewards` of `make`.
     """
 
     num_actions: int
     observation_shape: tuple[int, ...]
+    max_return: float = 1.0
+    reward_scale: float = 1.0
 
     def reset(self, key: jax.Array) -> tuple[State[S], TimeStep]:
         """Starts an episode, assigning players to seats at random."""
@@ -149,6 +154,7 @@ class Game[S: GameState](abc.ABC):
         new = self.apply_action(old, action)
         new = jax.tree.map(lambda o, n: jnp.where(old.done, o, n), old, new)
         reward = (self.returns(new) - self.returns(old))[state.seat]
+        reward = reward * self.reward_scale
         return dataclasses.replace(state, game_state=new), reward
 
     def _timestep(self, state: State[S], reward: jax.Array) -> TimeStep:

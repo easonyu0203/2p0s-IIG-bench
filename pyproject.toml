@@ -1,7 +1,7 @@
 [project]
 name = "nashbench"
-version = "0.3.0"
-description = "JAX two-player zero-sum imperfect-information games for benchmarking Nash equilibrium solvers."
+version = "1.0.0"
+description = "JAX two-player zero-sum games for benchmarking Nash equilibrium solvers."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
@@ -16,7 +16,7 @@ keywords = [
     "multi-agent reinforcement learning",
 ]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
     "Programming Language :: Python :: 3",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",

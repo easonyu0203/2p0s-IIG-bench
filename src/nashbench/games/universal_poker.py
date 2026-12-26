@@ -67,6 +67,8 @@ class UniversalPoker(core.Game[UniversalPokerState]):
         self.max_raises = max_raises
         self.num_rounds = len(self.raise_sizes)
         self.num_cards = NUM_SUITS * num_ranks
+        # The ante and every raise.
+        self.max_return = 1 + max_raises * sum(self.raise_sizes)
         # OpenSpiel's bound on the game length, which sizes its tensor: an
         # action to end, the deals, two checks per round, and 20 raises.
         self._max_game_length = 3 * self.num_rounds + 22

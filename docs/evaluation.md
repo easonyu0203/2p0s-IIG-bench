@@ -117,6 +117,3 @@ calls with the same game object reuse it.
 A mixture repeats steps 1 and 2 for each policy, one at a time, so its time
 grows with the number of policies but its memory doesn't. Policies with
 weight 0 are skipped.
-
-For per-game first-call and later-call times, see
-[Benchmark results](benchmarks.md#exact-exploitability-evaluation).

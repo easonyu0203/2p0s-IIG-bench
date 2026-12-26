@@ -1,27 +1,22 @@
 # nashbench
 
 nashbench is a benchmark for algorithms that learn Nash equilibria in
-two-player zero-sum imperfect-information games, with Tic-Tac-Toe as a
-perfect-information reference. It provides games
-and configurations for which **exact exploitability** remains feasible.
+two-player zero-sum games. Most have imperfect information; Tic-Tac-Toe, and
+Hex, Connect Three, and Othello on small boards, have perfect information. It
+provides games and configurations for which **exact exploitability** remains
+feasible.
 
 -   **Games in JAX**, which run under `jax.jit` and `jax.vmap`. Their rules,
     actions, and observations match
     [OpenSpiel](https://github.com/google-deepmind/open_spiel).
 -   **One policy interface**: a function from an observation and its legal
     actions to action probabilities, which plays both seats.
--   **Exact exploitability** of that policy, from TBD after warmup for
-    poker to TBD on a GPU for games with 10^10 histories.
-    It also evaluates a policy per seat, and populations of policies.
+-   **Exact exploitability** of that policy, even for games with 10^10
+    histories. It also evaluates a policy per seat, and populations of policies.
 
-## Benchmarks
-
-nashbench includes games with 30 to more than 14 billion terminal histories.
-After warmup, exact exploitability takes TBD for poker, Goofspiel, Liar's
-Dice, and Oshi-Zumo, and TBD for the phantom games on a GPU. For per-game
-tree sizes, evaluation times, simulation throughput, and measurement
-conditions, see
-[Benchmark results](https://github.com/easonyu0203/2p0s-IIG-bench/blob/main/docs/benchmarks.md).
+nashbench includes games with 30 to more than 14 billion terminal histories;
+see their
+[sizes](https://github.com/easonyu0203/2p0s-IIG-bench/blob/main/docs/benchmarks.md).
 
 ## Install
 
@@ -75,8 +70,8 @@ parallel.
     and how exploitability is computed.
 -   [Games](https://github.com/easonyu0203/2p0s-IIG-bench/blob/main/docs/games/index.md): the rules, actions, and observation
     layout of each game.
--   [Benchmarks](https://github.com/easonyu0203/2p0s-IIG-bench/blob/main/docs/benchmarks.md): game sizes, exact evaluation times, simulation
-    throughput, and measurement conditions.
+-   [Game sizes](https://github.com/easonyu0203/2p0s-IIG-bench/blob/main/docs/benchmarks.md): information sets and terminal histories
+    of each game.
 -   [API reference](https://github.com/easonyu0203/2p0s-IIG-bench/blob/main/docs/api-reference.md): every name that `nashbench` exports
     and the source containing its docstring.
 -   [Contributing](https://github.com/easonyu0203/2p0s-IIG-bench/blob/main/CONTRIBUTING.md): set up, check, and add a game.

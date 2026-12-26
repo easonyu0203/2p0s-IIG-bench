@@ -77,10 +77,8 @@ returns, and information-state tensors. To add one:
 1.  Add `docs/games/<name>.md`, which lists the actions and what each
     observation dimension means. Add the game to the tables in
     [docs/games/index.md](docs/games/index.md) and
-    [docs/benchmarks.md](docs/benchmarks.md). [`benchmarks/measure.py`](benchmarks/measure.py)
-    measures their numbers, except the number of terminal histories, which
-    you count. Run it on an NVIDIA RTX A6000, the GPU for every measurement
-    in the docs.
+    [docs/benchmarks.md](docs/benchmarks.md). If a seat can win more than 1,
+    set `max_return`.
 1.  Add the game to `GAMES` in `tests/openspiel_test.py`, wrapping games
     whose seats move at once in `turn_based_simultaneous_game(game=...)`. If
     the game has chance events, set them in `_replay`, and to check every

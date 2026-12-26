@@ -40,6 +40,7 @@ class LeducPoker(core.Game[LeducState]):
 
     num_actions = 3
     observation_shape = (30,)
+    max_return = 13  # The ante, two raises of 2 chips, and two of 4.
 
     @override
     def initial_states(self):

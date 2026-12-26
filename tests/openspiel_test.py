@@ -25,6 +25,14 @@ GAMES = {
     "kuhn_poker": ("kuhn_poker", {}, "kuhn_poker"),
     "leduc_poker": ("leduc_poker", {}, "leduc_poker"),
     "tic_tac_toe": ("tic_tac_toe", {}, "tic_tac_toe"),
+    "hex3": ("hex3", {}, "hex(board_size=3,plain_obs_tensor=true)"),
+    "connect_three": (
+        "connect_three",
+        {},
+        "connect_four(rows=4,columns=4,x_in_row=3)",
+    ),
+    # OpenSpiel has no smaller board. The rules are the same on every board.
+    "othello8": ("othello4", {"size": 8}, "othello"),
     "phantom_ttt": ("phantom_ttt", {}, "phantom_ttt"),
     "phantom_ttt_abrupt": (
         "phantom_ttt_abrupt",
@@ -123,6 +131,7 @@ DEALS = {
     "universal_poker2_2_1": list(itertools.permutations(range(8), 3)),
 }
 NUM_RANDOM_HISTORIES = 3000
+NUM_OTHELLO_HISTORIES = 300  # They are long, with large observations.
 
 
 def _histories(test_id, os_game):
@@ -130,7 +139,9 @@ def _histories(test_id, os_game):
     if test_id not in DEALS:
         rng = random.Random(0)
         histories = []
-        for _ in range(NUM_RANDOM_HISTORIES):
+        is_othello = test_id == "othello8"
+        num = NUM_OTHELLO_HISTORIES if is_othello else NUM_RANDOM_HISTORIES
+        for _ in range(num):
             state, chance, actions = os_game.new_initial_state(), [], []
             while not state.is_terminal():
                 if state.is_chance_node():
@@ -174,8 +185,8 @@ def _information_state_tensor(game, name, state, seat):
     """Returns OpenSpiel's information-state tensor of `seat`.
 
     Turn-based versions of games with simultaneous moves start their tensors
-    with the seat to act, which nashbench omits. Oshi-Zumo and Tic-Tac-Toe
-    have no information-state tensor; nashbench appends every bid of finished
+    with the seat to act, which nashbench omits. Oshi-Zumo and games of
+    perfect information have no information-state tensor; nashbench appends every bid of finished
     turns, or every move, to their observation tensors. In limit poker, nashbench appends the public card
     of each round.
     """
@@ -187,12 +198,14 @@ def _information_state_tensor(game, name, state, seat):
             public[i, card] = 1
         tensor = state.information_state_tensor(seat)
         return np.concatenate([tensor, public.ravel()])
-    if name == "tic_tac_toe":
-        moves = np.zeros((9, 9))
-        for turn, cell in enumerate(state.history()):
+    if name in ("tic_tac_toe", "hex3", "connect_three", "othello4"):
+        cells = game.num_actions - (name == "othello4")  # Without the pass.
+        moves = np.zeros((game.observation_shape[0], cells))
+        for turn, cell in enumerate(a for a in state.history() if a < cells):
             moves[turn, cell] = 1
         tensor = np.ravel(state.observation_tensor(seat))
-        return np.concatenate([tensor, moves.ravel()])
+        size = game.observation_shape[0] - 2 - tensor.size
+        return np.concatenate([tensor, moves.ravel()[:size]])
     if name != "oshi_zumo":
         return np.ravel(state.information_state_tensor(seat))
     history = state.history()

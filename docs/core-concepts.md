@@ -65,9 +65,12 @@ A seat's observation is a one-hot encoding of the seat followed by
 OpenSpiel's information-state tensor for that seat. In Kuhn poker, Leduc
 poker, and Liar's Dice, OpenSpiel's tensor already starts with the seat, so
 the observation equals OpenSpiel's tensor. OpenSpiel's Oshi-Zumo and
-Tic-Tac-Toe have no such tensor, so nashbench defines one for
-[Oshi-Zumo](games/oshi-zumo.md#observation) and
-[Tic-Tac-Toe](games/tic-tac-toe.md#observation), and in limit poker, nashbench [adds the order of public
+games of perfect information have no such tensor, so nashbench defines one for
+[Oshi-Zumo](games/oshi-zumo.md#observation),
+[Tic-Tac-Toe](games/tic-tac-toe.md#observation),
+[Hex](games/hex.md#observation),
+[Connect Three](games/connect-three.md#observation), and
+[Othello](games/othello.md#observation), and in limit poker, nashbench [adds the order of public
 cards](games/universal-poker.md) that OpenSpiel's tensor lacks.
 
 As a result, observations have these properties:
@@ -76,7 +79,8 @@ As a result, observations have these properties:
     observation if and only if the seat can't tell them apart. This holds
     across both seats.
 -   **Absolute.** Encodings don't depend on the observer. For example, a stone
-    of seat 0 has the same encoding in both seats' observations.
+    of seat 0 has the same encoding in both seats' observations. The exception
+    is Othello, where OpenSpiel's encoding depends on the observer.
 -   **Perfect recall.** An observation encodes everything the seat has seen,
     so a policy doesn't need memory. A policy may ignore part of it, such as
     [the order of moves in Tic-Tac-Toe](games/tic-tac-toe.md#policies-of-the-board).
@@ -92,6 +96,10 @@ Action IDs match OpenSpiel's. `legal_action_mask` marks the legal actions.
 `reward[p]` is player `p`'s reward for the last step. Rewards sum to zero
 across players and match OpenSpiel's returns. All current games give rewards
 only at the end.
+
+Rewards lie in [−1, 1], except in the poker games, where they are chips. To
+divide them, and exploitability, by the most a seat can win, pass
+`normalize_rewards=True` to `nashbench.make`.
 
 A player can receive a reward on a step where the other player acted. For
 example, in Kuhn poker, if you bet and your opponent folds, you win on your

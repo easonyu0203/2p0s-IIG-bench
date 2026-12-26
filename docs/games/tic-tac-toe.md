@@ -7,7 +7,7 @@ Seats take turns marking an empty cell of a 3x3 board. Seat 0 plays x and
 moves first. The first seat with three marks in a line wins, and a full board
 without a line is a draw. At an equilibrium, the game is a draw.
 
-Unlike the other games, Tic-Tac-Toe has perfect information. It's the perfect
+Tic-Tac-Toe has perfect information. It's the perfect
 information counterpart of [Phantom Tic-Tac-Toe](phantom-tic-tac-toe.md), with
 the same actions and observation size.
 

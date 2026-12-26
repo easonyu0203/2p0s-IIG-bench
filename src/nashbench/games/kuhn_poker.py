@@ -31,6 +31,7 @@ class KuhnPoker(core.Game[KuhnState]):
 
     num_actions = 2
     observation_shape = (11,)
+    max_return = 2  # The ante and a bet.
 
     @override
     def initial_states(self):
